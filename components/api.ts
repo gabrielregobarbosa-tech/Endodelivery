@@ -78,7 +78,12 @@ export async function sharePdf(url: string, filename: string, downloadOnly = fal
 
 export interface Patient { id: string; name: string; referring_professional: string; birth_date: string; phone: string; notes: string; created_at: string; }
 export interface Canal { name: string; odontometry: string; laf: string; }
-export interface Visit { id: string; patient_id: string; attended_at: string; tooth: string; treatment: string; cement: string; irrigant: string; notes: string; canals: Canal[]; created_at: string; }
+export interface Visit {
+  completion: 'completed' | 'ongoing' | 'unspecified';
+  medication: string;
+  previous_visit_id: string | null;
+  session_number: number;
+  id: string; patient_id: string; attended_at: string; tooth: string; treatment: string; cement: string; irrigant: string; notes: string; canals: Canal[]; created_at: string; }
 export interface Radiograph { id: string; caption: string; visit_id: string | null; created_at: string; }
 export interface Appointment { id: string; patient_id: string | null; patient_name?: string; date: string; time: string; clinic: string; procedure: string; status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled'; }
 export interface Template { id: string; title: string; kind: 'prescription' | 'post_op'; content: string; }

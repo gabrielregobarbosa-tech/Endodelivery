@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { databasePath } from "./config";
 import { databaseError } from "./errors";
-import { sqliteSchema, authAttemptsSchema, financeSchema } from "./schema";
+import { sqliteSchema, authAttemptsSchema, financeSchema, sessionSchema } from "./schema";
 import { normalizeRow, type AsyncDatabase, type AsyncStatement, type Row } from "./types";
 
 /** Preserve the original synchronous v1 bootstrap for existing files and integrity tools. */
@@ -31,6 +31,10 @@ export function initializeDatabase(path = databasePath()): DatabaseSync {
       if (!db.prepare("SELECT version FROM schema_migrations WHERE version = 3").get()) {
         db.exec(financeSchema);
         db.prepare("INSERT INTO schema_migrations(version) VALUES (3)").run();
+      }
+      if (!db.prepare("SELECT version FROM schema_migrations WHERE version = 4").get()) {
+        db.exec(sessionSchema);
+        db.prepare("INSERT INTO schema_migrations(version) VALUES (4)").run();
       }
       db.exec("COMMIT");
     } catch (error) { db.exec("ROLLBACK"); throw error; }

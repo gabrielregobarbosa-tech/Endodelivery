@@ -8,7 +8,7 @@ export { databaseConfiguration, databasePath, storagePath, postgresPoolConfigura
 export { databaseErrorCode, isUniqueConstraintError } from "./database/errors";
 export { initializeDatabase } from "./database/sqlite";
 export type { AsyncDatabase, AsyncStatement, Database, DatabaseProvider, Row, RunResult } from "./database/types";
-export const LATEST_DATABASE_VERSION = 3;
+export const LATEST_DATABASE_VERSION = 4;
 
 const globalDatabases = globalThis as unknown as { endodeliveryAsyncDatabases?: Map<string, AsyncDatabase> };
 const databases = globalDatabases.endodeliveryAsyncDatabases ??= new Map<string, AsyncDatabase>();

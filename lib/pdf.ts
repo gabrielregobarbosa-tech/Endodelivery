@@ -13,6 +13,7 @@ export interface PdfPatient {
   name: string; birth_date?: string; phone?: string; referring_professional?: string;
 }
 export interface PdfVisit {
+  completion?: string; medication?: string; session_number?: number;
   attended_at: string; tooth: string; treatment: string; cement: string; irrigant: string;
   notes: string; canals: { name: string; odontometry: string; laf: string; notes?: string }[];
 }
@@ -280,7 +281,7 @@ export async function buildClinicalReport(input: {
   const pdf = await ClinicalPdf.create(input.profile, [
     ...Object.values(input.patient),
     ...input.visits.flatMap((visit) => [
-      visit.treatment, visit.cement, visit.irrigant, visit.notes,
+      visit.treatment, visit.medication || "", visit.cement, visit.irrigant, visit.notes,
       ...visit.canals.flatMap((canal) => Object.values(canal)),
     ]),
     ...input.radiographs.map((image) => image.caption),
@@ -291,6 +292,11 @@ export async function buildClinicalReport(input: {
   if (!input.visits.length) pdf.paragraph("Nenhum atendimento registrado até a emissão deste relatório.");
   for (const [index, visit] of input.visits.entries()) {
     pdf.heading(`Atendimento ${index + 1} - ${formatDate(visit.attended_at)}`);
+    if (visit.completion && visit.completion !== "unspecified") {
+      pdf.field("Sessão", String(visit.session_number || 1));
+      pdf.field("Tratamento concluído?", visit.completion === "completed" ? "Sim" : "Não");
+      if (visit.medication) pdf.field("Medicação intracanal", visit.medication);
+    }
     pdf.field("Elemento dentário", visit.tooth);
     pdf.field("Tratamento realizado", visit.treatment);
     if (visit.canals.length) {
@@ -300,7 +306,7 @@ export async function buildClinicalReport(input: {
         if (canal.notes) pdf.field("Observações do canal", canal.notes);
       });
     }
-    pdf.field("Cimento utilizado", visit.cement);
+    if (visit.completion !== "ongoing" || visit.cement) pdf.field("Cimento utilizado", visit.cement);
     pdf.field("Irrigante", visit.irrigant);
     pdf.field("Observações", visit.notes);
   }

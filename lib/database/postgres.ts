@@ -1,7 +1,7 @@
 import { Pool, type PoolClient, type PoolConfig, type QueryResult } from "pg";
 import { databaseError } from "./errors";
 import { postgresPoolConfiguration } from "./config";
-import { authAttemptsSchema, financeSchema, postgresMigrationTable, postgresSchema } from "./schema";
+import { authAttemptsSchema, financeSchema, sessionSchema, postgresMigrationTable, postgresSchema } from "./schema";
 import { postgresPlaceholders } from "./sql";
 import { normalizeRow, type AsyncDatabase, type AsyncStatement, type Row } from "./types";
 
@@ -87,6 +87,11 @@ export class PostgresDatabase implements AsyncDatabase {
       if (!third.rowCount) {
         await client.query(financeSchema);
         await client.query("INSERT INTO schema_migrations(version) VALUES (3)");
+      }
+      const fourth = await client.query("SELECT version FROM schema_migrations WHERE version = 4");
+      if (!fourth.rowCount) {
+        await client.query(sessionSchema);
+        await client.query("INSERT INTO schema_migrations(version) VALUES (4)");
       }
       await client.query("COMMIT");
     } catch (cause) {

@@ -41,6 +41,9 @@ export const canalSchema = z.object({
 });
 
 export const visitSchema = z.object({
+  completion: z.enum(["completed", "ongoing", "unspecified"]).default("unspecified"),
+  medication: text(300).default(""),
+  previous_visit_id: z.string().uuid().nullable().default(null),
   attended_at: isoDate,
   tooth: requiredText(40),
   treatment: requiredText(10000),
@@ -48,7 +51,9 @@ export const visitSchema = z.object({
   irrigant: text(500).default(""),
   notes: text(20000).default(""),
   canals: z.array(canalSchema).max(16, "Informe até 16 canais por atendimento.").default([]),
-});
+}).refine(v => v.completion !== "ongoing" || !!v.medication,
+  "Informe a medicação intracanal ou selecione Sem medicação.").refine(
+  v => !v.previous_visit_id || v.completion !== "unspecified", "Informe se o tratamento foi concluído.");
 
 export const appointmentSchema = z.object({
   patient_id: z.union([z.string().uuid("Selecione um paciente válido."), z.literal(""), z.null()]).optional().transform((value) => value || null),

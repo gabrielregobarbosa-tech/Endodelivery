@@ -475,3 +475,38 @@ test("finance entries are private, revision-checked and accept partial payments"
     await b.context.dispose();
   }
 });
+
+test("linked sessions preserve each date, medication and conclusion", async () => {
+  const { context } = await createAccount("Sessões de teste");
+  try {
+    const patient = await createPatient(context);
+    const other = await createPatient(context, "Outro paciente fictício");
+    const root = `/api/patients/${patient.id}`;
+    const input = { tooth:"36", treatment:"Exemplo", attended_at:"2026-12-10", completion:"ongoing" };
+    await expectStatus(await context.post(root + "/visits", { data:input }), 400);
+    const start = await context.post(root + "/visits", { data:{ ...input, medication:"Exemplo A" } });
+    await expectStatus(start, 201);
+    const first = (await start.json()).visit;
+    const next = { ...input, previous_visit_id:first.id, medication:"Exemplo B", attended_at:"2026-12-11" };
+    await expectStatus(await context.post(`/api/patients/${other.id}/visits`, {data:next}), 400);
+    await expectStatus(await context.post(root + "/visits", {data:{ ...next, attended_at:"2026-12-09" }}), 400);
+    const second = await context.post(root + "/visits", {data:next});
+    await expectStatus(second, 201);
+    const middle = (await second.json()).visit;
+    await expectStatus(await context.post(root + "/visits", {data:next}), 409);
+    await expectStatus(await context.delete("/api/visits/"+first.id), 409);
+    const finish = { ...input, previous_visit_id:middle.id, completion:"completed", cement:"Teste", attended_at:"2026-12-12" };
+    const completed = await context.post(root + "/visits", {data:finish});
+    await expectStatus(completed, 201);
+    const last = (await completed.json()).visit;
+    await expectStatus(await context.post(root + "/visits", {data:{ ...finish, previous_visit_id:last.id }}), 409);
+    const { visits } = await (await context.get(root)).json();
+    expect(visits).toMatchObject([
+      { session_number:3, cement:"Teste", completion:"completed", medication:"", attended_at:"2026-12-12" },
+      { session_number:2, medication:"Exemplo B", attended_at:"2026-12-11" },
+      { session_number:1, medication:"Exemplo A", attended_at:"2026-12-10" },
+    ]);
+    await expectStatus(await context.get(root + "/report"), 200);
+    await expectStatus(await context.delete(root), 200);
+  } finally { await context.dispose(); }
+});

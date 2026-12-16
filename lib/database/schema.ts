@@ -143,3 +143,13 @@ CREATE TABLE charges (
 CREATE INDEX charges_owner_month ON charges(user_id,service_date);
 CREATE INDEX charges_patient ON charges(patient_id);
 `;
+
+// Older visits have no recorded outcome. Keep their clinical data intact.
+export const sessionSchema = `
+ALTER TABLE visits ADD COLUMN completion TEXT NOT NULL DEFAULT 'unspecified'
+  CHECK (completion IN ('unspecified','ongoing','completed'));
+ALTER TABLE visits ADD COLUMN medication TEXT NOT NULL DEFAULT '';
+ALTER TABLE visits ADD COLUMN previous_visit_id TEXT REFERENCES visits(id);
+ALTER TABLE visits ADD COLUMN session_number INTEGER NOT NULL DEFAULT 1 CHECK (session_number > 0);
+CREATE UNIQUE INDEX visits_one_continuation ON visits(previous_visit_id) WHERE previous_visit_id IS NOT NULL;
+`;

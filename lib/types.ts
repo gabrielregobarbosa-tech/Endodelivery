@@ -34,6 +34,11 @@ export interface Canal {
 }
 
 export interface Visit {
+  completion: 'completed' | 'ongoing' | 'unspecified';
+  medication: string;
+  previous_visit_id: string | null;
+  session_number: number;
+ 
   id: string;
   user_id: string;
   patient_id: string;
