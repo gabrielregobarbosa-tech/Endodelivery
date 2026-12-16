@@ -47,15 +47,16 @@
   border-right-color:transparent;
   border-radius:50%;
   transform-origin:50% 50%;
-  animation:ed-loader-turn 800ms linear infinite;
+  will-change:transform;
+  animation:ed-loader-turn 1s linear infinite;
 }
 @keyframes ed-loader-turn {
   from { transform:rotate(0deg) }
   to { transform:rotate(360deg) }
 }
-/* Use discrete, slower progress ticks only for essential loading feedback. */
+/* Keep the small progress indicator smooth at a lower speed with reduced motion. */
 @media (prefers-reduced-motion: reduce) {
-  .ed-rotor { animation:ed-loader-turn 2.4s steps(12,end) infinite !important; }
+  .ed-rotor { animation:ed-loader-turn 2.4s linear infinite !important; }
 }
 body:has(.loading-state) .ed-wheel { display:none; }
 

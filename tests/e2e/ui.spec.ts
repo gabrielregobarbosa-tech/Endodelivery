@@ -223,6 +223,18 @@ test("a roda gira enquanto a autenticação está pendente e desaparece ao termi
       const rotation = () => ring.evaluate(el => getComputedStyle(el).transform);
       await expect(ring).toHaveCSS("animation-iteration-count", "infinite");
       await expect(ring).toHaveCSS("animation-play-state", "running");
+      await expect(ring).toHaveCSS("animation-timing-function", "linear");
+      await expect(ring).toHaveCSS("animation-duration", reducedMotion === "reduce" ? "2.4s" : "1s");
+      // A tick every 200 ms still passes a simple rotation check. Sample consecutive paints.
+      const positions = await ring.evaluate(async el => {
+        const transforms = new Set<string>();
+        for (let i = 0; i < 12; i++) {
+          await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+          transforms.add(getComputedStyle(el).transform);
+        }
+        return transforms.size;
+      });
+      expect(positions).toBeGreaterThan(5);
       await expect(ring).toHaveCSS("border-right-color","rgba(0, 0, 0, 0)");
       const first = await rotation();
       await expect.poll(rotation).not.toEqual(first);
