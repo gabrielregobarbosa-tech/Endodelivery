@@ -1,13 +1,19 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/nav-link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { UsersRound, CalendarDays, Files, UserRound, ChevronRight, ShieldCheck } from 'lucide-react';
+import { UsersRound, CalendarDays, Files, UserRound, House, ChartNoAxesColumnIncreasing, Bell } from 'lucide-react';
 import { Brand } from '@/components/brand';
 import { Spinner } from '@/components/ui';
+import './panel.css';
 
-const links = [{ href: '/patients', label: 'Pacientes', icon: UsersRound }, { href: '/agenda', label: 'Agenda do dia', mobile: 'Agenda', icon: CalendarDays }, { href: '/documents', label: 'Documentos', icon: Files }, { href: '/profile', label: 'Meu perfil', mobile: 'Perfil', icon: UserRound }];
+const links = [
+  ['/inicio', 'Início', House], ['/agenda', 'Agenda', CalendarDays],
+  ['/patients', 'Pacientes', UsersRound], ['/finance', 'Finanças', ChartNoAxesColumnIncreasing],
+  ['/documents', 'Documentos', Files], ['/profile', 'Perfil', UserRound],
+] as const;
+
 export default function ClinicLayout({ children }: { children: React.ReactNode }) {
   const path = usePathname(), router = useRouter();
   const [user, setUser] = useState<{ id: string; name: string; email: string } | null>(null);
@@ -16,5 +22,23 @@ export default function ClinicLayout({ children }: { children: React.ReactNode }
   useEffect(() => { const theme = localStorage.getItem('endodelivery-theme') || 'system'; document.documentElement.setAttribute('data-theme', theme); }, []);
   if (failed) return <div className="auth-wait"><p>Não foi possível conectar. Verifique sua conexão.</p><button className="button button-primary" onClick={() => window.location.reload()}>Tentar novamente</button></div>;
   if (!user) return <div className="auth-wait"><Brand /><Spinner /></div>;
-  return <div className="app-shell"><aside className="sidebar"><Link href="/patients" aria-label="EndoDelivery início"><Brand /></Link><div className="sidebar-section-label">SEU CONSULTÓRIO</div><nav aria-label="Menu principal" className="sidebar-nav">{links.map(({ href, label, icon: Icon }) => <Link key={href} href={href} className={`nav-link ${path.startsWith(href) ? 'active' : ''}`} aria-current={path.startsWith(href) ? 'page' : undefined}><Icon size={20} /><span>{label}</span>{path.startsWith(href) && <ChevronRight size={16} className="nav-arrow" />}</Link>)}</nav><div className="sidebar-bottom"><div className="privacy-note"><ShieldCheck size={18} /><span>Seu espaço de cuidado.<br /><strong>Privado e organizado.</strong></span></div><Link href="/profile" className="user-card"><span className="avatar">{user.name.slice(0, 1).toUpperCase()}</span><span><strong>{user.name}</strong><small>Meu perfil profissional</small></span><ChevronRight size={16} /></Link></div></aside><div className="workspace"><header className="topbar"><div className="mobile-brand"><Brand compact /></div><span className="topbar-greeting">Bom cuidado começa com organização.</span><div className="topbar-right"><span className="today-label">{new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' })}</span><Link className="avatar avatar-sm" href="/profile" aria-label="Abrir meu perfil">{user.name.slice(0, 1).toUpperCase()}</Link></div></header><main className="main-content">{children}</main></div><nav className="bottom-nav" aria-label="Navegação principal">{links.map(({ href, label, mobile, icon: Icon }) => <Link key={href} href={href} className={path.startsWith(href) ? 'active' : ''} aria-current={path.startsWith(href) ? 'page' : undefined}><Icon size={21} /><span>{mobile || label}</span></Link>)}</nav></div>;
+  const names = user.name.replace(/^dr[aª]?\.?\s+/i, '').trim().split(/\s+/);
+  const initials = (names[0][0] + (names.length > 1 ? names[names.length-1][0] : '')).toUpperCase();
+  return <div className="ed-shell">
+    <header className="ed-header">
+      <div className="ed-wrap ed-bar">
+        <Link href="/inicio" aria-label="EndoDelivery início" className="ed-brand">endo<span>delivery<b>.</b></span></Link>
+        <nav aria-label="Navegação principal">
+          {links.map(([href, label, Icon]) => <Link key={href} href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>
+            <Icon size={20} strokeWidth={1.8} /><span>{label}</span>
+          </Link>)}
+        </nav>
+        <div className="ed-account">
+          <Link href="/agenda" aria-label="Compromissos de hoje"><Bell size={22} strokeWidth={1.8} /></Link>
+          <Link className="avatar" href="/profile" aria-label="Abrir meu perfil">{initials}</Link>
+        </div>
+      </div>
+    </header>
+    <main className="ed-wrap ed-main">{children}</main>
+  </div>;
 }

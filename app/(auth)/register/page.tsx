@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/nav-link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ArrowRight, UserRoundPlus } from 'lucide-react';
@@ -15,7 +15,7 @@ export default function RegisterPage() {
     const parsed = registrationSchema.safeParse({ name: data.get('name'), email: data.get('email'), password: data.get('password') });
     if (!parsed.success) { setError(parsed.error.issues[0]?.message || 'Confira os dados informados.'); return; }
     setBusy(true); setError('');
-    try { await api('/api/auth/register', { method: 'POST', body: JSON.stringify(parsed.data) }); router.replace('/patients'); router.refresh(); }
+    try { await api('/api/auth/register', { method: 'POST', body: JSON.stringify(parsed.data) }); router.replace('/inicio'); router.refresh(); }
     catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }

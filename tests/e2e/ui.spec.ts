@@ -13,6 +13,26 @@ test("profissional cadastra paciente, ficha, radiografia, agenda e documento", a
   await page.getByLabel(/^Senha/).fill("Teste-ficticio-2026!");
   await page.getByLabel("Confirme a senha").fill("Teste-ficticio-2026!");
   await page.getByRole("button", { name: "Criar minha conta" }).click();
+  await expect(page).toHaveURL(/\/inicio$/);
+  await expect(page.getByRole("heading", { name: "Olá, Exemplo!" })).toBeVisible();
+  await expect(page.getByText("Seu mês em números")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+  await page.getByRole("link", { name: "Financeiro", exact: true }).click();
+  await page.getByRole("button", { name: "Novo lançamento" }).click();
+  const charge = page.getByRole("dialog");
+  await charge.getByLabel("Procedimento").fill("Tratamento fictício");
+  await charge.getByLabel("Valor total (R$)").fill("450,00");
+  await charge.getByLabel("Já recebido (R$)").fill("150,00");
+  await charge.getByRole("button", { name: "Salvar lançamento" }).click();
+  await expect(charge).not.toBeVisible();
+  await expect(page.getByText("Tratamento fictício")).toBeVisible();
+  await page.getByRole("link", { name: "Início", exact:true }).click();
+  const revenue = page.getByRole("region", { name: "Faturamento" });
+  await expect(revenue).toContainText("300,00");
+  await page.getByRole("button", { name:"Ocultar valores" }).click();
+  await expect(revenue).not.toContainText("300,00");
+  await page.getByRole("button", { name:"Mostrar valores" }).click();
+  await page.getByRole("link", { name:"Pacientes", exact:true }).click();
   await expect(page).toHaveURL(/\/patients$/);
   await expect(page.getByRole("heading", { name: "Pacientes", exact: true })).toBeVisible();
 

@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "EndoDelivery",
     description: "Seu prontuário endodôntico, onde você estiver.",
     lang: "pt-BR",
-    start_url: "/patients",
+    start_url: "/inicio",
     scope: "/",
     display: "standalone",
     background_color: "#F6F8F7",

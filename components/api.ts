@@ -1,3 +1,4 @@
+import { working } from './activity';
 async function fetchApp(url: string, options: RequestInit): Promise<Response> {
   try { return await fetch(url, options); }
   catch (error) {
@@ -15,6 +16,10 @@ function responseMessage(status: number, message?: string): string {
 }
 
 export async function api<T>(url: string, options: RequestInit = {}): Promise<T> {
+  return working(() => requestJson<T>(url, options));
+}
+
+async function requestJson<T>(url: string, options: RequestInit): Promise<T> {
   const headers = new Headers(options.headers);
   if (typeof options.body === 'string' && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   const response = await fetchApp(url, { ...options, headers, cache: 'no-store', credentials: 'same-origin' });
@@ -24,12 +29,14 @@ export async function api<T>(url: string, options: RequestInit = {}): Promise<T>
 }
 
 export async function sharePdf(url: string, filename: string): Promise<void> {
+  const blob = await working(async () => {
   const response = await fetchApp(url, { credentials: 'same-origin', cache: 'no-store' });
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
     throw new Error(responseMessage(response.status, data.error));
   }
-  const blob = await response.blob();
+  return response.blob();
+  });
   const file = new File([blob], filename, { type: 'application/pdf' });
   if (navigator.canShare?.({ files: [file] })) {
     // Safari needs a fresh user gesture after the asynchronous PDF generation.

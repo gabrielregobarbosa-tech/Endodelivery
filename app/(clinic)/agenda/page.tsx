@@ -2,12 +2,12 @@
 import { useEffect, useState } from 'react';
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
 import { api, type Appointment, type Patient } from '@/components/api';
-import { localDate } from '@/components/date';
+import { localDate, selectedDate } from '@/components/date';
 import { Button, EmptyState, Field, Modal, Notice, PageHeader, Spinner } from '@/components/ui';
 
 const statuses = { scheduled: 'Agendado', in_progress: 'Em atendimento', completed: 'Concluído', cancelled: 'Cancelado' };
 export default function AgendaPage() {
-  const [date, setDate] = useState(localDate()), [appointments, setAppointments] = useState<Appointment[]>([]), [patients, setPatients] = useState<Patient[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(''), [notice, setNotice] = useState(''), [modal, setModal] = useState(false), [editing, setEditing] = useState<Appointment | null>(null), [busy, setBusy] = useState(false);
+  const [date, setDate] = useState(() => selectedDate('date') || localDate()), [appointments, setAppointments] = useState<Appointment[]>([]), [patients, setPatients] = useState<Patient[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(''), [notice, setNotice] = useState(''), [modal, setModal] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('new') === '1'), [editing, setEditing] = useState<Appointment | null>(null), [busy, setBusy] = useState(false);
   async function load() { try { const data = await api<{ appointments: Appointment[] }>(`/api/appointments?date=${date}`); setAppointments(data.appointments); } catch (e) { setError((e as Error).message); } finally { setLoading(false); } }
   useEffect(() => {
     let active = true;

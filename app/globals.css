@@ -31,3 +31,11 @@
 .illustration-card small { font-size:11px; color:var(--muted); line-height:1.6; margin-top:5px; }
 .auth-mobile-slogan { white-space:normal; max-width:320px; margin-top:15px; font-size:14px; line-height:1.6; color:var(--muted); }
 @media(max-width:720px) { .auth-mobile-brand { margin-bottom:32px; } .auth-mobile-brand .brand-mark { width:42px; height:42px; } .auth-mobile-brand .brand strong { font-size:25px; } }
+
+.ed-wheel {
+  position:fixed; z-index:200; top:calc(env(safe-area-inset-top) + 12px); left:50%; transform:translateX(-50%);
+  display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:var(--surface);
+  border:1px solid var(--border); color:var(--primary); box-shadow:0 3px 18px #00332924; pointer-events:none;
+}
+.ed-wheel svg { width:24px; height:24px; }
+body:has(.loading-state) .ed-wheel { display:none; }
