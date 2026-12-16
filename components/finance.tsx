@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Check, Eye, EyeOff, Plus, Trash2, Wallet } from 'lucide-react';
+import Link from './nav-link';
 import { api, type Patient } from './api';
 import { Button, Field, Modal, Notice } from './ui';
 import { balance, cents, type Charge } from '@/lib/finance';
@@ -21,7 +22,8 @@ export function usePrivacy() {
   return { hidden, toggle };
 }
 
-export function Revenue({ month, entries, hidden, toggle }: {
+export function Revenue({ month, entries, hidden, toggle, href }: {
+  href?: string;
   month: string; entries: Charge[]; hidden: boolean; toggle: () => void;
 }) {
   const { total, paid, due } = balance(entries);
@@ -33,7 +35,7 @@ export function Revenue({ month, entries, hidden, toggle }: {
         {hidden ? <EyeOff size={20} /> : <Eye size={20} />}
       </button>
     </div>
-    <strong>{money(total, hidden)}</strong>
+    <strong>{href ? <Link href={href} aria-label={'Abrir finanças de '+label+', '+money(total, hidden)}>{money(total, hidden)}</Link> : money(total, hidden)}</strong>
     <footer>
       <div>Recebido<strong>{money(paid, hidden)}</strong></div>
       <div>A receber<strong>{money(due, hidden)}</strong></div>

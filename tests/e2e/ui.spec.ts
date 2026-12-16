@@ -17,7 +17,13 @@ test("profissional cadastra paciente, ficha, radiografia, agenda e documento", a
   await expect(page.getByRole("heading", { name: "Olá, Exemplo!" })).toBeVisible();
   await expect(page.getByText("Seu mês em números")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
-  await page.getByRole("link", { name: "Financeiro", exact: true }).click();
+  await expect(page.locator(".ed-shortcuts")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Agenda de hoje" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Abrir finanças de/ })).toBeVisible();
+  await page.getByRole("button", { name: /Clínicas/ }).click();
+  await expect(page.getByRole("dialog", {name:"Clínicas do mês"})).toBeVisible();
+  await page.getByRole("button", {name:"Fechar janela"}).click();
+  await page.getByRole("navigation").getByRole("link", { name: "Finanças", exact: true }).click();
   await page.getByRole("button", { name: "Novo lançamento" }).click();
   const charge = page.getByRole("dialog");
   await charge.getByLabel("Procedimento").fill("Tratamento fictício");

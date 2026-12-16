@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Building2, Calendar, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Plus, Users, Wallet, CircleCheck } from 'lucide-react';
+import { Building2, Calendar, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Plus, Users, CircleCheck } from 'lucide-react';
 import Link from '@/components/nav-link';
 import { api, type Appointment, type Patient } from '@/components/api';
 import { localDate } from '@/components/date';
@@ -83,18 +83,16 @@ export default function Home() {
       <div><h1>Olá, {first}!</h1><p>Veja como está sua rotina clínica.</p></div>
     </div>
     <div className="ed-dashboard">
-      <div>
-        <Revenue month={month} entries={data.entries} {...privacy}/>
-        <div className="ed-shortcuts">
-          <button onClick={()=>setDialog('new')}><span><Plus/></span>Novo caso</button>
-          <Link href={agenda}><span><Calendar/></span>Agenda</Link>
-          <Link href={'/finance?month='+month}><span><Wallet/></span>Financeiro</Link>
-          <button onClick={()=>setDialog('clinics')}><span><Building2/></span>Clínicas</button>
-        </div>
-      </div>
+      <Revenue month={month} entries={data.entries} {...privacy} href={'/finance?month='+month}/>
       <section className="ed-day card">
-        <div className="ed-line"><h2>{today?'Agenda de hoje':'Agenda de '+date.slice(5).split('-').reverse().join('/')}</h2>
-          <Link className="ed-link" href={agenda}>Ver agenda<ChevronRight size={17}/></Link>
+        <div className="ed-line">
+          <h2><Link className="ed-agenda-title" href={agenda}>
+            {today?'Agenda de hoje':'Agenda de '+date.slice(5).split('-').reverse().join('/')}
+            <ChevronRight size={17}/>
+          </Link></h2>
+          <button type="button" className="ed-link ed-new-case" onClick={()=>setDialog('new')}>
+            <Plus size={18}/>Novo caso
+          </button>
         </div>
         <div className="ed-week">
           <button aria-label="Semana anterior" onClick={()=>setDate(offset(date,-7))}><ChevronLeft/></button>
