@@ -1,4 +1,5 @@
 'use client';
+import { useSearchParams } from 'next/navigation';
 
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Wallet } from 'lucide-react';
@@ -9,8 +10,9 @@ import { Button, EmptyState, Notice, Spinner } from '@/components/ui';
 import { shiftMonth, type Charge } from '@/lib/finance';
 
 export default function Finance() {
+  const searchParams = useSearchParams();
   const [month, setMonth] = useState(() => {
-    const value = typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('month') || '';
+    const value = searchParams.get('month') || '';
     return /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : localDate().slice(0,7);
   });
   const [notice, setNotice] = useState('');

@@ -2,7 +2,7 @@
 
 import Link from '@/components/nav-link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { UsersRound, CalendarDays, Files, UserRound, House, ChartNoAxesColumnIncreasing, Bell } from 'lucide-react';
 import { Brand } from '@/components/brand';
 import { Spinner } from '@/components/ui';
@@ -39,6 +39,6 @@ export default function ClinicLayout({ children }: { children: React.ReactNode }
         </div>
       </div>
     </header>
-    <main className="ed-wrap ed-main">{children}</main>
+    <main className="ed-wrap ed-main"><Suspense fallback={<Spinner />}>{children}</Suspense></main>
   </div>;
 }
