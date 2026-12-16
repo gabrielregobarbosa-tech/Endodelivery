@@ -510,3 +510,42 @@ test("linked sessions preserve each date, medication and conclusion", async () =
     await expectStatus(await context.delete(root), 200);
   } finally { await context.dispose(); }
 });
+
+test("orçamento privado, aprovação única, PDF e atendimento por item", async () => {
+  const {context} = await createAccount("Orçamento fictício");
+  const other = await createAccount("Segunda conta fictícia");
+  try {
+    const patient = await createPatient(context);
+    const url = "/api/quotes";
+    const items = ["16","26"].map(tooth=>({tooth,description:"Procedimento fictício",amount_cents:45000}));
+    const data = {patient_id:patient.id,issued_on:"2026-12-16",valid_until:"",terms:"Teste",items};
+    await expectStatus(await other.context.post(url,{data}),404);
+    await expectStatus(await context.post(url,{data:{...data,items:[]}}),400);
+    const created = await context.post(url,{data});
+    await expectStatus(created,201);
+    const {id} = await created.json();
+    const ref = {id,revision:1};
+    const pdf = url+"/"+id+"/pdf";
+    await expectStatus(await other.context.get(pdf),404);
+    await expectStatus(await other.context.patch(url,{data:ref}),404);
+    await verifyPdf(await context.get(pdf));
+    await expectStatus(await context.put(url,{data:{...data,...ref}}),200);
+    await expectStatus(await context.patch(url,{data:ref}),409);
+    const current = async () => (await (await context.get(url)).json()).quotes[0];
+    const before = await current();
+    const visits = "/api/patients/"+patient.id+"/visits";
+    const record = {tooth:"16",treatment:"Exemplo",attended_at:data.issued_on,completion:"completed",quote_item_id:before.items[0].id};
+    await expectStatus(await context.post(visits,{data:record}),404);
+    await expectStatus(await context.patch(url,{data:{id,revision:2}}),200);
+    await expectStatus(await context.patch(url,{data:{id,revision:2}}),409);
+    await expectStatus(await context.delete(url,{data:{id,revision:3}}),409);
+    const first = await context.post(visits,{data:{...record,completion:"ongoing",medication:"Exemplo"}});
+    await expectStatus(first,201);
+    expect((await current()).items[0].state).toBe("ongoing");
+    await expectStatus(await context.post(visits,{data:record}),409);
+    await expectStatus(await context.post(visits,{data:{...record,previous_visit_id:(await first.json()).visit.id}}),201);
+    expect((await current()).items).toMatchObject([{state:"completed"},{state:"pending"}]);
+    expect((await (await context.get("/api/finance?month=2026-12")).json()).entries).toHaveLength(0);
+    await expectStatus(await context.delete("/api/patients/"+patient.id),200);
+  } finally { await context.dispose(); await other.context.dispose(); }
+});

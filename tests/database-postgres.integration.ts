@@ -29,8 +29,8 @@ test("PostgreSQL cold starts concurrently apply all migrations once and persist 
   await isolated(async (url, clients) => {
     for (let index = 0; index < 4; index += 1) clients.push(new PostgresDatabase(url));
     const versions = await Promise.all(clients.map((client) => client.prepare("SELECT MAX(version) AS version FROM schema_migrations").get()));
-    assert.deepEqual(versions.map((row) => row?.version), [4, 4, 4, 4]);
-    assert.equal((await clients[0].prepare("SELECT COUNT(*) AS count FROM schema_migrations").get())?.count, 4);
+    assert.deepEqual(versions.map((row) => row?.version), [5, 5, 5, 5]);
+    assert.equal((await clients[0].prepare("SELECT COUNT(*) AS count FROM schema_migrations").get())?.count, 5);
     await clients[0].prepare("INSERT INTO users(id,name,email,password_hash) VALUES (?,?,?,?)")
       .run("professional", "João D'Ávila · Drª. Ana Maria", "persist@example.test", "persistent-hash");
     await Promise.all(clients.map((client) => client.close()));

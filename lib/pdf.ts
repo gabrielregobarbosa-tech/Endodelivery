@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import fontkit from "@pdf-lib/fontkit";
 import subsetFont from "subset-font";
-import { PDFDocument, PDFFont, PDFImage, PDFPage, rgb } from "pdf-lib";
+import { PDFDocument, PDFFont, PDFImage, PDFPage, degrees, rgb } from "pdf-lib";
+import { arches, toothPath, totalCents, type Quote } from "./quotes";
 import { HttpError } from "@/lib/http";
 
 export interface PdfProfile {
@@ -239,6 +240,60 @@ class ClinicalPdf {
     this.y -= 8;
   }
 
+  quoteDetails(quote: Quote) {
+    const currency = (amount:number) => (amount/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}).replace(/\u00a0/g," ");
+    const selected = new Set(quote.items.map(i=>i.tooth));
+    const soft = rgb(.88,.95,.93), gray = rgb(.71,.78,.76);
+    const right = MARGIN+CONTENT_WIDTH;
+    this.ensure(214);
+    this.y -= 8;
+    this.draw("Odontograma", MARGIN,this.y,12,true);
+    this.draw("Em verde: dentes incluídos",right-124,this.y,9,false,teal);
+    this.y -= 12;
+    const top = this.y;
+    this.page.drawRectangle({x:MARGIN,y:top-137,width:CONTENT_WIDTH,height:137,color:rgb(.969,.981,.978)});
+    this.draw("DIREITA",MARGIN+12,top-12,7,true,muted);
+    this.draw("ESQUERDA",right-60,top-12,7,true,muted);
+    this.page.drawLine({start:{x:PAGE_WIDTH/2,y:top-12},end:{x:PAGE_WIDTH/2,y:top-127},color:gray,thickness:0.6});
+    arches.forEach((arch,row)=>arch.forEach((tooth,col)=>{
+      const center = PAGE_WIDTH/2+(col-7.5)*28+(col<8?-6:6);
+      const on = selected.has(tooth);
+      const font = on ? this.bold : this.regular;
+      this.page.drawSvgPath(toothPath(tooth),{
+        x:center+(row?-10.8:10.8),y:top-(row?88:52),rotate:degrees(row?0:180),scale:0.9,
+        color:on?soft:rgb(1,1,1),borderColor:on?teal:gray,borderWidth:on?1.7:1,
+      });
+      this.draw(tooth,center-font.widthOfTextAtSize(tooth,9)/2,top-(row?81:64),9,on,on?teal:muted);
+    }));
+    this.y -= 162;
+    const header = () => {
+      this.draw("DENTE", MARGIN,this.y,8,true,muted);
+      this.draw("PROCEDIMENTO", MARGIN+56,this.y,8,true,muted);
+      this.draw("VALOR",right-32,this.y,8,true,muted);
+      this.y -= 21;
+    };
+    header();
+    for (const item of quote.items) {
+      const font = this.fontFor(item.description);
+      const lines = wrap(pdfSafeText(item.description.replace(/\s+/g," "),font),font,10,CONTENT_WIDTH-180);
+      const height = Math.max(1,lines.length)*15+13;
+      if (this.y-height < 64) { this.newPage(); header(); }
+      this.draw(item.tooth,MARGIN+5,this.y,10,true,teal);
+      const value = currency(item.amount_cents);
+      this.draw(value,right-this.regular.widthOfTextAtSize(value,10),this.y,10);
+      lines.forEach((line,k)=>this.draw(line,MARGIN+56,this.y-k*15,10,false,navy,font));
+      this.y -= height;
+      this.page.drawLine({start:{x:MARGIN,y:this.y+16},end:{x:right,y:this.y+16},color:gray,thickness:.45});
+    }
+    this.ensure(56);
+    this.page.drawRectangle({x:MARGIN,y:this.y-28,width:CONTENT_WIDTH,height:36,color:soft});
+    this.draw("Total",MARGIN+12,this.y-14,12,true,teal);
+    const total = currency(totalCents(quote.items));
+    this.draw(total,right-12-this.bold.widthOfTextAtSize(total,14),this.y-14,14,true,teal);
+    this.y -= 51;
+    if (quote.terms) { this.heading("Condições e observações"); this.paragraph(quote.terms); }
+  }
+
   async radiograph(image: PdfRadiograph, index: number) {
     this.newPage();
     this.heading(`Radiografia ${index + 1}`);
@@ -311,6 +366,17 @@ export async function buildClinicalReport(input: {
     pdf.field("Observações", visit.notes);
   }
   for (const [index, image] of input.radiographs.entries()) await pdf.radiograph(image, index);
+  return pdf.save();
+}
+
+export async function buildQuotePdf(profile:PdfProfile,quote:Quote) {
+  const pdf = await ClinicalPdf.create(profile,[quote.patient_name,quote.terms,...quote.items.map(i=>i.description)]);
+  pdf.document.setTitle("Orçamento odontológico");
+  pdf.title("Orçamento odontológico");
+  pdf.field("Paciente",quote.patient_name,true);
+  pdf.paragraph(["Emissão: "+formatDate(quote.issued_on),quote.valid_until && "Validade: "+formatDate(quote.valid_until),
+    quote.approved_at ? "Aprovado" : "Aguardando aprovação"].filter(Boolean).join("   |   "),{size:9,color:muted});
+  pdf.quoteDetails(quote);
   return pdf.save();
 }
 

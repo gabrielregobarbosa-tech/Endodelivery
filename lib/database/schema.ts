@@ -153,3 +153,32 @@ ALTER TABLE visits ADD COLUMN previous_visit_id TEXT REFERENCES visits(id);
 ALTER TABLE visits ADD COLUMN session_number INTEGER NOT NULL DEFAULT 1 CHECK (session_number > 0);
 CREATE UNIQUE INDEX visits_one_continuation ON visits(previous_visit_id) WHERE previous_visit_id IS NOT NULL;
 `;
+
+// Estimates are separate from charges. Visits only reference approved line items.
+export const quoteSchema = `
+CREATE TABLE quotes (
+  id TEXT PRIMARY KEY NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  patient_id TEXT NOT NULL,
+  issued_on TEXT NOT NULL,
+  valid_until TEXT NOT NULL,
+  terms TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  approved_at TEXT,
+  revision INTEGER NOT NULL DEFAULT 1,
+  FOREIGN KEY(patient_id,user_id) REFERENCES patients(id,user_id) ON DELETE CASCADE
+);
+CREATE INDEX quotes_owner ON quotes(user_id,patient_id,created_at);
+CREATE TABLE quote_items (
+  id TEXT PRIMARY KEY NOT NULL,
+  quote_id TEXT NOT NULL REFERENCES quotes(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  tooth TEXT NOT NULL,
+  description TEXT NOT NULL,
+  amount_cents INTEGER NOT NULL CHECK(amount_cents BETWEEN 1 AND 99999999),
+  UNIQUE(quote_id,position)
+);
+ALTER TABLE visits ADD COLUMN quote_item_id TEXT REFERENCES quote_items(id) ON DELETE SET NULL;
+CREATE INDEX visits_quote_idx ON visits(quote_item_id);
+CREATE UNIQUE INDEX visits_one_start ON visits(quote_item_id) WHERE previous_visit_id IS NULL AND quote_item_id IS NOT NULL;
+`;

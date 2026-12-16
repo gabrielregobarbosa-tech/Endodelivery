@@ -41,6 +41,7 @@ export const canalSchema = z.object({
 });
 
 export const visitSchema = z.object({
+  quote_item_id: z.string().uuid().nullable().optional(),
   completion: z.enum(["completed", "ongoing", "unspecified"]).default("unspecified"),
   medication: text(300).default(""),
   previous_visit_id: z.string().uuid().nullable().default(null),

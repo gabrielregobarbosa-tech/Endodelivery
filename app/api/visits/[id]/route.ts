@@ -19,8 +19,8 @@ export async function PATCH(request: Request, context: Context) {
       const existing = visitDto(await ownVisit(id, user.id, db, true));
       const value = parseBody(visitSchema, { ...existing, ...input, previous_visit_id: existing.previous_visit_id });
       const next = await db.prepare("SELECT attended_at FROM visits WHERE previous_visit_id = ? AND user_id = ?").get(id, user.id);
-      if ((next || existing.previous_visit_id) && existing.tooth !== value.tooth)
-        throw new HttpError(400, "O dente está vinculado a outras sessões.");
+      if ((next || existing.previous_visit_id || existing.quote_item_id) && existing.tooth !== value.tooth)
+        throw new HttpError(400, "O dente está vinculado ao tratamento.");
       if (next && (value.completion !== "ongoing" || value.attended_at > String(next.attended_at)))
         throw new HttpError(400, "Confira a data e a conclusão. Já existe uma sessão posterior.");
       if (existing.previous_visit_id) {
