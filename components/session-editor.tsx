@@ -23,6 +23,7 @@ export function SessionEditor({ patientId, edit, previous, next, date, close, sa
   const [outcome, setOutcome] = useState<Visit['completion']>(edit?.completion || 'unspecified');
   const [canals, setCanals] = useState<Canal[]>(edit?.canals.length ? edit.canals : [newCanal()]);
   const [medicine, setMedicine] = useState(edit?.medication && !choices.includes(edit.medication) ? 'Outra' : edit?.medication || '');
+  const [other, setOther] = useState(edit?.medication && !choices.includes(edit.medication) ? edit.medication : '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const continuing = !!previous && !edit;
@@ -105,7 +106,7 @@ export function SessionEditor({ patientId, edit, previous, next, date, close, sa
           </select>
         </Field>
         <div hidden={medicine !== 'Outra'}><Field label="Qual medicação?">
-          <input name="other" className="input" maxLength={300} required={medicine==='Outra'} defaultValue={edit?.medication && !choices.includes(edit.medication) ? edit.medication : ''}/>
+          <input name="other" className="input" maxLength={300} required={medicine==='Outra'} value={other} onChange={event=>setOther(event.target.value)}/>
         </Field></div>
       </div>}
       <Field label="Observações clínicas"><textarea className="textarea" name="notes" rows={3} maxLength={20000} defaultValue={edit?.notes || ''}/></Field>

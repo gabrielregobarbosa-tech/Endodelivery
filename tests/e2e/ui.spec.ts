@@ -111,6 +111,11 @@ test("profissional cadastra paciente, ficha, radiografia, agenda e documento", a
   await page.reload();
   await page.getByRole("button", {name:"Adicionar nova sessão"}).click();
   await expect(session.getByText("3ª sessão", {exact:true})).toBeVisible();
+  await session.getByRole("button", {name:"Cancelar"}).click();
+  await page.getByRole("article").filter({hasText:"2ª sessão"}).getByRole("button",{name:"Editar", exact:true}).click();
+  await expect(session.getByLabel("Medicação intracanal")).toHaveValue("Sem medicação");
+  await session.getByRole("button", {name:"Adicionar nova sessão"}).click();
+  await expect(session.getByText("3ª sessão", {exact:true})).toBeVisible();
   await session.getByLabel("Data do atendimento").fill("2026-11-04");
   await session.getByRole("radio", {name:"Sim", exact:true}).check();
   await expect(session.getByLabel("Medicação intracanal")).toHaveCount(0);
