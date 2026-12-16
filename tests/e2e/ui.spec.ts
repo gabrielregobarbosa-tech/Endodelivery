@@ -54,6 +54,8 @@ test("profissional cadastra paciente, ficha, radiografia, agenda e documento", a
   await dialog.getByLabel("Data do atendimento").fill("2026-10-24");
   await dialog.getByLabel("Elemento dentário").fill("36");
   await dialog.getByLabel("Tratamento realizado").fill("Registro clínico fictício");
+  await expect(dialog.getByLabel("Canal 1", {exact:true})).toBeHidden();
+  await dialog.getByRole("radio", { name:"Sim" }).check();
   await dialog.getByLabel("Canal 1", { exact: true }).fill("MV");
   await dialog.getByLabel("Odontometria canal 1", { exact: true }).fill("21 mm");
   await dialog.getByLabel("LAF canal 1", { exact: true }).fill("35");
@@ -87,6 +89,40 @@ test("profissional cadastra paciente, ficha, radiografia, agenda e documento", a
   const report = await download;
   expect(report.suggestedFilename()).toMatch(/\.pdf$/);
   expect(await report.failure()).toBeNull();
+
+  // One tooth, three dated sessions, including a continuation after reopening the chart.
+  await page.getByRole("button", { name:"Novo atendimento", exact:true }).first().click();
+  const session = page.getByRole("dialog");
+  await session.getByLabel("Data do atendimento").fill("2026-11-02");
+  await session.getByLabel("Elemento dentário").fill("26");
+  await session.getByLabel("Tratamento realizado").fill("Tratamento em sessões");
+  await session.getByRole("radio", {name:"Não", exact:true}).check();
+  await expect(session.getByLabel("Cimento utilizado")).toBeHidden();
+  await session.getByLabel("Medicação intracanal").selectOption("Outra");
+  await session.getByLabel("Qual medicação?").fill("Material de teste");
+  await session.getByRole("button", {name:"Adicionar nova sessão"}).click();
+  await expect(session.getByText("2ª sessão", {exact:true})).toBeVisible();
+  await expect(session.getByLabel("Elemento dentário")).toHaveValue("26");
+  await session.getByLabel("Data do atendimento").fill("2026-11-03");
+  await session.getByRole("radio", {name:"Não", exact:true}).check();
+  await session.getByLabel("Medicação intracanal").selectOption("Sem medicação");
+  await session.getByRole("button", {name:"Salvar sessão"}).click();
+  await expect(session).not.toBeVisible();
+  await page.reload();
+  await page.getByRole("button", {name:"Adicionar nova sessão"}).click();
+  await expect(session.getByText("3ª sessão", {exact:true})).toBeVisible();
+  await session.getByLabel("Data do atendimento").fill("2026-11-04");
+  await session.getByRole("radio", {name:"Sim", exact:true}).check();
+  await expect(session.getByLabel("Medicação intracanal")).toHaveCount(0);
+  await session.getByLabel("Canal 1", {exact:true}).fill("P");
+  await session.getByLabel("LAF canal 1").fill("30");
+  await session.getByRole("button", {name:"Salvar atendimento"}).click();
+  await expect(session).not.toBeVisible();
+  await page.reload();
+  await expect(page.getByText("3ª sessão", {exact:true})).toBeVisible();
+  await expect(page.getByText("Material de teste", {exact:false})).toBeVisible();
+  await expect(page.getByRole("button", {name:"Adicionar nova sessão"})).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 
   await page.locator('a[href="/agenda"]:visible').first().click();
   await expect(page.getByRole("heading", { name: "Sua agenda", exact: true })).toBeVisible();

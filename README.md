@@ -16,6 +16,14 @@ Os atendimentos antigos não recebem valores fictícios. A migração 3 cria uma
 
 As contagens de pacientes e dentes utilizam as fichas do mês e consideram cada paciente e cada par paciente/dente permanente em numeração FDI uma vez. As clínicas vêm da agenda não cancelada e dos lançamentos. Os totais de atendimentos em curso e concluídos usam o status da agenda.
 
+## Sessões de tratamento
+
+Cada sessão tem data, elemento dentário, tratamento e observações próprios. Em **Tratamento concluído?**, escolha **Sim** para registrar os canais, odontometria, LAF, cimento e irrigante. Escolha **Não** para preencher a medicação intracanal. A opção **Outra** aceita texto livre.
+
+**Salvar sessão** guarda a etapa atual para continuar depois. **Adicionar nova sessão** salva o formulário e abre a próxima etapa, mantendo o elemento e o nome do tratamento. A nova sessão só entra no histórico quando for salva. A data pode ser igual ou posterior à da sessão anterior.
+
+Os registros anteriores à migração 4 permanecem com a conclusão não informada. Edite a ficha para classificar um tratamento antigo. Um tratamento concluído pode ser corrigido na última sessão. As sessões anteriores ficam vinculadas e não podem ser excluídas isoladamente enquanto houver uma continuação.
+
 ## Executar no navegador
 
 Requisitos: Node.js 24.x e npm. Não é necessário instalar um servidor de banco de dados.
