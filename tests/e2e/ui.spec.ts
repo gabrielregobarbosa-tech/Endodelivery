@@ -27,7 +27,20 @@ test("profissional cadastra paciente, ficha, radiografia, agenda e documento", a
   expect(await wordmark.evaluate(typography)).toEqual(registrationStyle);
   await expect(page.getByText("Veja como está sua rotina clínica.")).toHaveCount(0);
   await expect(page.getByText("Nenhum compromisso nesta data")).toHaveCSS("font-weight", "400");
-  if (testInfo.project.name === "mobile") {
+  const mobile = testInfo.project.name === "mobile";
+  const nav = page.getByRole("navigation");
+  await expect(nav).toHaveCSS("display", mobile ? "grid" : "flex");
+  await expect(page.locator(".ed-bar")).toHaveCSS("display", "flex");
+  await expect(page.locator(".ed-dashboard")).toHaveCSS("display", "grid");
+  await expect(page.locator(".ed-revenue")).toHaveCSS("background-image", /gradient/);
+  await expect(page.locator(".ed-date input")).toHaveCSS("opacity", "0");
+  const tops = await nav.locator("a:visible").evaluateAll(links =>
+    links.map(link => Math.round(link.getBoundingClientRect().top)));
+  expect(tops).toHaveLength(mobile ? 5 : 6);
+  expect(new Set(tops).size).toBe(1);
+  if (mobile) {
+    await expect(nav).toHaveCSS("position", "fixed");
+    await expect(nav).toHaveCSS("bottom", "0px");
     const docs = page.getByRole("navigation").getByText("Documentos");
     expect(await docs.evaluate(node => window.innerWidth - node.getBoundingClientRect().right)).toBeGreaterThan(5);
   }
