@@ -4,7 +4,7 @@ import Link from '@/components/nav-link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { UsersRound, CalendarDays, Files, UserRound, House, ChartNoAxesColumnIncreasing, Bell } from 'lucide-react';
-import { Brand } from '@/components/brand';
+import { Brand, Wordmark } from '@/components/brand';
 import { Spinner } from '@/components/ui';
 import './panel.css';
 
@@ -27,7 +27,7 @@ export default function ClinicLayout({ children }: { children: React.ReactNode }
   return <div className="ed-shell">
     <header className="ed-header">
       <div className="ed-wrap ed-bar">
-        <Link href="/inicio" aria-label="EndoDelivery início" className="ed-brand">endo<span>delivery<b>.</b></span></Link>
+        <Link href="/inicio" aria-label="EndoDelivery início"><Wordmark /></Link>
         <nav aria-label="Navegação principal">
           {links.map(([href, label, Icon]) => <Link key={href} href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>
             <Icon size={20} strokeWidth={1.8} /><span>{label}</span>

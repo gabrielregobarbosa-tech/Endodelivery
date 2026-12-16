@@ -80,7 +80,7 @@ export default function Home() {
       <label className="ed-date"><Calendar size={18}/><span>{day.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:day.getFullYear()===new Date().getFullYear()?undefined:'numeric'})}</span><ChevronDown size={16}/>
         <input type="date" aria-label="Selecionar data" min="1900-01-01" max="2100-12-31" value={date} onChange={e=>{if(e.target.value && e.target.validity.valid)setDate(e.target.value);}}/>
       </label>
-      <div><h1>Olá, {first}!</h1><p>Veja como está sua rotina clínica.</p></div>
+      <h1>Olá, {first}!</h1>
     </div>
     <div className="ed-dashboard">
       <Revenue month={month} entries={data.entries} {...privacy} href={'/finance?month='+month}/>
@@ -101,7 +101,7 @@ export default function Home() {
           <button aria-label="Semana seguinte" onClick={()=>setDate(offset(date,7))}><ChevronRight/></button>
         </div>
         <div className="ed-visits">{selected.length?selected.map(row):<div className="ed-empty">
-          <Calendar size={30}/><strong>Nenhum compromisso nesta data</strong>
+          <Calendar size={30}/><p>Nenhum compromisso nesta data</p>
           <Link href={agenda+'&new=1'} className="ed-link"><Plus size={18}/>Agendar atendimento</Link>
         </div>}</div>
         {!today && <button className="ed-link" onClick={()=>setDate(localDate())}>Voltar para hoje</button>}

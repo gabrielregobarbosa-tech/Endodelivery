@@ -5,9 +5,6 @@
 .ed-bar,.ed-account,.ed-bar nav,.ed-bar nav a,.ed-line,.ed-link,.ed-date,.ed-welcome,.ed-month,.ed-chips { display:flex; align-items:center }
 .ed-bar,.ed-line,.ed-welcome,.ed-month { justify-content:space-between; gap:12px }
 .ed-bar { height:78px }
-.ed-brand { font-size:28px; font-weight:820; letter-spacing:-1.45px; line-height:1 }
-.ed-brand span { color:var(--primary); font-weight:720 }
-.ed-brand b { color:#14a68d }
 .ed-account { gap:16px }
 .ed-account a { display:grid; place-items:center; width:40px; height:40px }
 .ed-account .avatar { background:var(--primary-light); color:var(--primary); font-size:15px }
@@ -23,7 +20,6 @@
 .ed-home h2,.ed-ledger h2 { font-size:21px; letter-spacing:-.65px; font-weight:710 }
 .ed-home h1 { font-weight:760; font-size:35px; letter-spacing:-1.3px }
 .ed-welcome { flex-direction:row-reverse; margin-bottom:25px }
-.ed-welcome p { color:var(--muted); font-size:16px; margin-top:3px }
 .ed-date { position:relative; padding:12px 14px; gap:10px; border-radius:12px; border:1px solid var(--border); background:var(--surface); font-weight:500 }
 .ed-date svg { color:var(--primary) }
 .ed-date input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
@@ -62,6 +58,7 @@
 .ed-visits .ed-row { flex:1; max-height:none }
 .ed-empty { display:grid; gap:9px; justify-items:center; text-align:center; margin:auto; padding:24px 0 }
 .ed-empty>svg { color:var(--primary) }
+.ed-empty p { font-weight:400 }
 .ed-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:14px 0 16px }
 .ed-stats .card { display:grid; grid-template-columns:auto auto; column-gap:10px; row-gap:3px; justify-content:center; align-items:center; padding:15px 2px; color:var(--primary) }
 .ed-stats b { font-size:30px; line-height:1.3 }
@@ -111,8 +108,8 @@
 @media(max-width:980px) {
   .ed-wrap { width:min(690px,92%) }
   .ed-main { padding:20px 0 calc(95px + env(safe-area-inset-bottom)) }
-  .ed-bar nav { position:fixed; bottom:0; left:0; right:0; z-index:45; display:grid; grid-template-columns:repeat(5,1fr); gap:0; height:auto; padding-bottom:env(safe-area-inset-bottom); background:var(--surface); border-top:1px solid var(--border) }
-  .ed-bar nav a { flex-direction:column; justify-content:center; height:66px; gap:3px; font-size:12px; letter-spacing:-.02em }
+  .ed-bar nav { position:fixed; bottom:0; left:0; right:0; z-index:45; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) minmax(6.8em,1.12fr); gap:0; height:auto; padding:0 max(5px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(5px,env(safe-area-inset-left)); font-size:clamp(0.6875rem,2.85vw,0.72rem); background:var(--surface); border-top:1px solid var(--border) }
+  .ed-bar nav a { flex-direction:column; justify-content:center; height:66px; gap:3px; font-size:inherit; letter-spacing:-.02em }
   .ed-bar nav a[href="/profile"],.ed-bar nav a[aria-current]::after { display:none }
   .ed-bar nav a svg { width:22px; height:22px }
   .ed-dashboard,.ed-columns { grid-template-columns:100%; gap:22px }
@@ -126,13 +123,11 @@
   .ed-shell:has(.ed-home) .ed-header { border:none }
   .ed-shell:has(.ed-home) .ed-main { padding-top:4px }
   .ed-bar { height:63px }
-  .ed-brand { font-size:25px }
   .ed-account .avatar { width:36px; height:36px }
   .ed-welcome { align-items:start; flex-direction:column; gap:2px; margin-bottom:14px }
   .ed-date { padding:0; background:none; border:none; font-size:14px; gap:6px; min-height:29px; color:var(--muted) }
   .ed-date svg:first-child { display:none }
   .ed-welcome h1 { font-size:28px }
-  .ed-welcome p { margin-top:1px; font-size:15px }
   .ed-dashboard { gap:0 }
   .ed-revenue { padding:14px 18px 15px; border-radius:16px; font-size:13px }
   .ed-revenue>div,.ed-revenue .ed-line { font-size:15px }
@@ -168,8 +163,6 @@
   .ed-form .modal-actions { flex-wrap:wrap }
 }
 @media(max-width:380px) {
-  .ed-brand { font-size:23px }
-  .ed-bar nav a { font-size:11px }
   .ed-ledger .ed-row { gap:6px }
   .ed-ledger .ed-row>svg { display:none }
   .ed-home .ed-line { gap:3px }

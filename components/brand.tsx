@@ -9,9 +9,13 @@ export function BrandMark({ size = 40, className = "", label = "" }: {
   return <Image className={`brand-symbol ${className}`} src="/brand/mark.svg" width={size} height={size} alt={label} unoptimized />;
 }
 
+export function Wordmark() {
+  return <span className="ed-brand">endo<span>delivery<b>.</b></span></span>;
+}
+
 export function Brand({ compact = false }: { compact?: boolean }) {
   return <span className={`brand ${compact ? "brand-compact" : ""}`}>
     <span className="brand-mark"><BrandMark /></span>
-    <span><strong>Endo<span>Delivery</span></strong></span>
+    <Wordmark />
   </span>;
 }

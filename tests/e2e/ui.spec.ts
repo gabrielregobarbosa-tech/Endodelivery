@@ -8,6 +8,13 @@ test("profissional cadastra paciente, ficha, radiografia, agenda e documento", a
   const patientName = "Paciente Fictícia de Teste";
 
   await page.goto("/register");
+  const wordmark = page.locator(".ed-brand:visible");
+  await expect(wordmark).toHaveText("endodelivery.");
+  const typography = (el: Element) => [el, el.querySelector("span")!, el.querySelector("b")!].map(node => {
+    const style = getComputedStyle(node);
+    return [style.fontSize, style.fontWeight, style.letterSpacing, style.color];
+  });
+  const registrationStyle = await wordmark.evaluate(typography);
   await page.getByLabel("Seu nome profissional").fill("Dra. Exemplo Fictício");
   await page.getByLabel("E-mail", { exact: true }).fill(`ui-${randomUUID()}@example.test`);
   await page.getByLabel(/^Senha/).fill("Teste-ficticio-2026!");
@@ -16,6 +23,14 @@ test("profissional cadastra paciente, ficha, radiografia, agenda e documento", a
   await expect(page).toHaveURL(/\/inicio$/);
   await expect(page.getByRole("heading", { name: "Olá, Exemplo!" })).toBeVisible();
   await expect(page.getByText("Seu mês em números")).toBeVisible();
+  await expect(wordmark).toHaveText("endodelivery.");
+  expect(await wordmark.evaluate(typography)).toEqual(registrationStyle);
+  await expect(page.getByText("Veja como está sua rotina clínica.")).toHaveCount(0);
+  await expect(page.getByText("Nenhum compromisso nesta data")).toHaveCSS("font-weight", "400");
+  if (testInfo.project.name === "mobile") {
+    const docs = page.getByRole("navigation").getByText("Documentos");
+    expect(await docs.evaluate(node => window.innerWidth - node.getBoundingClientRect().right)).toBeGreaterThan(5);
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   await expect(page.locator(".ed-shortcuts")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Agenda de hoje" })).toBeVisible();
@@ -188,5 +203,6 @@ test("profissional cadastra paciente, ficha, radiografia, agenda e documento", a
   expect(cachedPublicPaths.some((path) => path.startsWith("/api/") || path.startsWith("/patients"))).toBeFalsy();
   await page.getByRole("button", { name: "Sair da conta", exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
+  await expect(wordmark).toHaveText("endodelivery.");
   expect(errors).toEqual([]);
 });
