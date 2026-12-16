@@ -1,6 +1,5 @@
 'use client';
 import { useSyncExternalStore } from 'react';
-import { LoaderCircle } from 'lucide-react';
 
 let count = 0;
 let visible = false;
@@ -28,5 +27,5 @@ export async function working<T>(task: () => Promise<T>): Promise<T> {
 }
 export function Activity() {
   const active = useSyncExternalStore(subscribe, () => visible, () => false);
-  return active ? <div className="ed-wheel" role="status" aria-label="Carregando"><LoaderCircle className="spin" /></div> : null;
+  return active ? <div className="ed-wheel" role="status" aria-label="Carregando"><span className="ed-rotor" aria-hidden="true" /></div> : null;
 }

@@ -206,3 +206,32 @@ test("profissional cadastra paciente, ficha, radiografia, agenda e documento", a
   await expect(wordmark).toHaveText("endodelivery.");
   expect(errors).toEqual([]);
 });
+
+test("a roda gira enquanto a autenticação está pendente e desaparece ao terminar", async ({page}) => {
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/auth/me", async route => {
+    await pending;
+    await route.fulfill({status:401, json:{error:"Sessão ausente"}});
+  });
+  const ring = page.locator(".auth-wait .loading-state .ed-rotor");
+  try {
+    await page.goto("/inicio", {waitUntil:"domcontentloaded"});
+    await expect(ring).toBeVisible();
+    for (const reducedMotion of ["no-preference","reduce"] as const) {
+      await page.emulateMedia({reducedMotion});
+      const rotation = () => ring.evaluate(el => getComputedStyle(el).transform);
+      await expect(ring).toHaveCSS("animation-iteration-count", "infinite");
+      await expect(ring).toHaveCSS("animation-play-state", "running");
+      await expect(ring).toHaveCSS("border-right-color","rgba(0, 0, 0, 0)");
+      const first = await rotation();
+      await expect.poll(rotation).not.toEqual(first);
+      const second = await rotation();
+      await expect.poll(rotation).not.toEqual(second);
+    }
+  } finally {
+    release();
+  }
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(ring).toHaveCount(0);
+});

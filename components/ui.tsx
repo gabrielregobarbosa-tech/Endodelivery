@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, type ReactNode, type ButtonHTMLAttributes } from 'react';
-import { X, LoaderCircle, CircleAlert, CircleCheck, Inbox } from 'lucide-react';
+import { X, CircleAlert, CircleCheck, Inbox } from 'lucide-react';
 
 export function Button({ children, variant = 'primary', size = 'md', className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' | 'danger'; size?: 'sm' | 'md' }) {
   return <button className={`button button-${variant} button-${size} ${className}`} {...props}>{children}</button>;
@@ -43,4 +43,4 @@ export function PageHeader({ eyebrow, title, description, action }: { eyebrow?: 
 export function Notice({ children, kind = 'error' }: { children: ReactNode; kind?: 'error' | 'success' }) {
   return <div className={`notice notice-${kind}`} role={kind === 'error' ? 'alert' : 'status'}>{kind === 'error' ? <CircleAlert size={18} /> : <CircleCheck size={18} />}<span>{children}</span></div>;
 }
-export function Spinner() { return <div className="loading-state" role="status"><LoaderCircle className="spin" size={25} /><span>Carregando…</span></div>; }
+export function Spinner() { return <div className="loading-state" role="status"><span className="ed-rotor" aria-hidden="true" /><span>Carregando…</span></div>; }
