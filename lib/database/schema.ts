@@ -125,3 +125,21 @@ CREATE TABLE auth_attempts (
 );
 CREATE INDEX auth_attempts_reset_idx ON auth_attempts(reset_at);
 `;
+
+// Version 3. Removing a patient detaches the charge without erasing the ledger.
+export const financeSchema = `
+CREATE TABLE charges (
+  id TEXT PRIMARY KEY NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  patient_id TEXT REFERENCES patients(id) ON DELETE SET NULL,
+  service_date TEXT NOT NULL,
+  description TEXT NOT NULL,
+  clinic TEXT NOT NULL DEFAULT '',
+  amount_cents INTEGER NOT NULL CHECK(amount_cents BETWEEN 1 AND 99999999),
+  paid_cents INTEGER NOT NULL CHECK(paid_cents BETWEEN 0 AND amount_cents),
+  revision INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX charges_owner_month ON charges(user_id,service_date);
+CREATE INDEX charges_patient ON charges(patient_id);
+`;

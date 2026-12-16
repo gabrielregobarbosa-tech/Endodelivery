@@ -446,3 +446,32 @@ test("persistent account rate limits reject login abuse with safe 401 and 429 re
     await Promise.all([account.context.dispose(), firstClient.dispose(), secondClient.dispose(), thirdClient.dispose()]);
   }
 });
+
+test("finance entries are private, revision-checked and accept partial payments", async () => {
+  const a = await createAccount("Conta Financeira A");
+  const b = await createAccount("Conta Financeira B");
+  try {
+    const patient = await createPatient(a.context);
+    const data = { patient_id: patient.id, service_date: "2026-12-15", description: "Exemplo",
+      clinic: "Clínica de teste", amount_cents: 45000, paid_cents: 15000 };
+    const url = "/api/finance";
+    const month = url + "?month=2026-12";
+    await expectStatus(await b.context.post(url, { data }), 404);
+    await expectStatus(await a.context.post(url, { data: { ...data, paid_cents: 45001 } }), 400);
+    const post = await a.context.post(url, { data });
+    await expectStatus(post, 201);
+    const { id } = await post.json();
+    const update = { ...data, id, revision: 1, paid_cents: 45000 };
+    expect((await (await b.context.get(month)).json()).entries).toEqual([]);
+    await expectStatus(await b.context.patch(url, { data: { ...update, patient_id: null } }), 409);
+    await expectStatus(await b.context.delete(url, { data: update }), 409);
+    await expectStatus(await a.context.patch(url, { data: update }), 200);
+    await expectStatus(await a.context.patch(url, { data: update }), 409);
+    expect((await (await a.context.get(month)).json()).entries[0]).toMatchObject({ id, paid_cents: 45000, revision: 2 });
+    await expectStatus(await a.context.delete(url, { data: { id, revision: 2 } }), 200);
+    expect((await (await a.context.get(month)).json()).entries).toEqual([]);
+  } finally {
+    await a.context.dispose();
+    await b.context.dispose();
+  }
+});

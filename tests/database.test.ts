@@ -16,8 +16,8 @@ test("migrations preserve records and are repeatable across connections", () => 
     db.close();
     db = initializeDatabase(path);
     assert.equal(db.prepare("SELECT COUNT(*) AS count FROM users").get()?.count, 1);
-    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM schema_migrations").get()?.count, 2);
-    assert.equal(db.prepare("SELECT MAX(version) AS version FROM schema_migrations").get()?.version, 2);
+    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM schema_migrations").get()?.count, 3);
+    assert.equal(db.prepare("SELECT MAX(version) AS version FROM schema_migrations").get()?.version, 3);
     assert.equal(db.prepare("PRAGMA foreign_keys").get()?.foreign_keys, 1);
     assert.equal(statSync(path).mode & 0o777, 0o600);
   } finally {
@@ -44,7 +44,7 @@ test("upgrading an existing v1 database preserves professional names, hashes and
     assert.equal(user?.name, "Drª. Ana D'Ávila");
     assert.equal(user?.password_hash, "preserved-hash");
     assert.equal(upgraded.prepare("SELECT COUNT(*) AS count FROM patients").get()?.count, 1);
-    assert.equal(upgraded.prepare("SELECT MAX(version) AS version FROM schema_migrations").get()?.version, 2);
+    assert.equal(upgraded.prepare("SELECT MAX(version) AS version FROM schema_migrations").get()?.version, 3);
     upgraded.prepare("INSERT INTO auth_attempts(key,count,reset_at) VALUES (?,?,?)").run("test-window", 1, "2099-01-01T00:00:00.000Z");
     assert.equal(upgraded.prepare("SELECT count FROM auth_attempts WHERE key = ?").get("test-window")?.count, 1);
   } finally { upgraded.close(); rmSync(dir, { recursive: true, force: true }); }
