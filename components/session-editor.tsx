@@ -10,6 +10,7 @@ const newCanal = (): Canal => ({ name:'', odontometry:'', laf:'' });
 const choices = ['Hidróxido de cálcio', 'Clorexidina', 'Pasta antibiótica', 'Sem medicação', 'Não informada'];
 
 type Props = {
+  plan?: { id:string; tooth:string; description:string };
   patientId:string;
   edit?:Visit | null;
   previous?:Visit | null;
@@ -19,7 +20,7 @@ type Props = {
   saved:(value:Visit, add:boolean)=>void;
 };
 
-export function SessionEditor({ patientId, edit, previous, next, date, close, saved }:Props) {
+export function SessionEditor({ plan, patientId, edit, previous, next, date, close, saved }:Props) {
   const [outcome, setOutcome] = useState<Visit['completion']>(edit?.completion || 'unspecified');
   const [canals, setCanals] = useState<Canal[]>(edit?.canals.length ? edit.canals : [newCanal()]);
   const [medicine, setMedicine] = useState(edit?.medication && !choices.includes(edit.medication) ? 'Outra' : edit?.medication || '');
@@ -46,6 +47,7 @@ export function SessionEditor({ patientId, edit, previous, next, date, close, sa
     const body = {
       attended_at:form.get('attended_at'), tooth:form.get('tooth'), treatment:form.get('treatment'),
       notes:form.get('notes'), completion:outcome, medication:ongoing ? medication : '',
+      quote_item_id:plan?.id,
       previous_visit_id:edit?.previous_visit_id ?? previous?.id ?? null,
       // Preserve historical measurements when classifying an older record.
       cement:finished ? form.get('cement') : edit?.cement || '',
@@ -74,12 +76,12 @@ export function SessionEditor({ patientId, edit, previous, next, date, close, sa
         </Field>
         <Field label="Elemento dentário">
           <input className="input" name="tooth" required maxLength={40} placeholder="Ex.: 36"
-            readOnly={!!previous || !!next} defaultValue={edit?.tooth || previous?.tooth || ''} />
+            readOnly={!!plan || !!previous || !!next} defaultValue={edit?.tooth || plan?.tooth || previous?.tooth || ''} />
         </Field>
       </div>
       <Field label="Tratamento realizado">
         <input className="input" name="treatment" required maxLength={10000} placeholder="Ex.: Tratamento endodôntico"
-          defaultValue={edit?.treatment || previous?.treatment || ''} />
+          defaultValue={edit?.treatment || plan?.description || previous?.treatment || ''} />
       </Field>
       <fieldset className="ed-choice">
         <legend>Tratamento concluído?</legend>

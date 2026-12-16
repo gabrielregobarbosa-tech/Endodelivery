@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Download, FilePenLine, FileText, Plus, Share2, Trash2, WandSparkles } from "lucide-react";
+import Link from "@/components/nav-link";
 import { api, sharePdf } from "@/components/api";
 import { Button, EmptyState, Field, Modal, Notice, PageHeader, Spinner } from "@/components/ui";
 
@@ -107,6 +108,7 @@ export default function DocumentsPage() {
 
   return <div className="page">
     <PageHeader eyebrow="Tudo ao seu alcance" title="Documentos" description="Cuidado que continua depois da consulta." action={<Button onClick={() => openDocument()}><Plus size={18} /> Novo documento</Button>} />
+    <Link href="/orcamentos" className="card ed-quote-link"><FileText size={20}/><span>Orçamentos e tratamentos a fazer</span><Plus size={18}/></Link>
     {error && !documentOpen && !templateOpen && <Notice kind="error">{error}</Notice>}
     {success && <Notice kind="success">{success}</Notice>}
     {loading ? <Spinner /> : <div className="stack">

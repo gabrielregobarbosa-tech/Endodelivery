@@ -150,6 +150,25 @@ test("profissional cadastra paciente, ficha, radiografia, agenda e documento", a
   await expect(page.getByRole("button", {name:"Adicionar nova sessão"})).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 
+  await page.getByRole("link", { name:"Orçamentos e tratamentos a fazer" }).click();
+  await page.getByRole("button", { name:"Novo orçamento" }).click();
+  await page.getByRole("button", { name:"Adicionar dente 16",exact:true }).click();
+  await page.getByLabel("Procedimento", {exact:true}).fill("Exemplo de orçamento");
+  await page.getByLabel("Valor (R$)", {exact:true}).fill("475,50");
+  await expect(page.getByText(/475,50/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+  await page.getByRole("button", {name:"Salvar orçamento"}).click();
+  const quoteFile = page.waitForEvent("download");
+  await page.getByRole("button",{name:"Baixar PDF"}).click();
+  expect((await quoteFile).suggestedFilename()).toMatch(/\.pdf$/);
+  page.once("dialog",d=>d.accept());
+  await page.getByRole("button",{name:"Aprovar orçamento"}).click();
+  await page.getByRole("button",{name:"Iniciar tratamento"}).click();
+  await expect(session.getByLabel("Elemento dentário")).toHaveValue("16");
+  await expect(session.getByLabel("Tratamento realizado")).toHaveValue("Exemplo de orçamento");
+  await session.getByRole("radio",{name:"Sim",exact:true}).check();
+  await session.getByRole("button",{name:"Salvar atendimento"}).click();
+  await expect(page.getByText("Nenhum tratamento a fazer")).toBeVisible();
   await page.locator('a[href="/agenda"]:visible').first().click();
   await expect(page.getByRole("heading", { name: "Sua agenda", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Novo compromisso", exact: true }).click();

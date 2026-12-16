@@ -24,6 +24,12 @@ Cada sessão tem data, elemento dentário, tratamento e observações próprios.
 
 Os registros anteriores à migração 4 permanecem com a conclusão não informada. Edite a ficha para classificar um tratamento antigo. Um tratamento concluído pode ser corrigido na última sessão. As sessões anteriores ficam vinculadas e não podem ser excluídas isoladamente enquanto houver uma continuação.
 
+## Orçamentos e tratamentos a fazer
+
+Na ficha do paciente ou em Documentos, abra **Orçamentos e tratamentos a fazer**. Selecione os dentes no odontograma permanente FDI. Cada toque cria uma linha para procedimento e valor. Confira o total, as datas e as condições de pagamento antes de salvar. O PDF traz o odontograma, a lista e os dados do perfil.
+
+A aprovação é registrada pelo profissional após o aceite do paciente. Ela vale para todos os itens da proposta e impede a edição do orçamento aprovado. Não há assinatura digital nem lançamento financeiro automático. Cada item aprovado aparece em **Tratamentos a fazer** até a primeira sessão ser salva. Continue pela ficha para os tratamentos em andamento. Excluir a única sessão de um item o devolve à lista. Orçamentos são excluídos junto com a ficha do paciente.
+
 ## Executar no navegador
 
 Requisitos: Node.js 24.x e npm. Não é necessário instalar um servidor de banco de dados.
