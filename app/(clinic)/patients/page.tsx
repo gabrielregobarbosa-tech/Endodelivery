@@ -10,6 +10,9 @@ import { Button, EmptyState, Field, Modal, Notice, PageHeader, Spinner } from '@
 export default function PatientsPage() {
   const router = useRouter();
   const [newCase] = useState(() => selectedDate('novo'));
+  useEffect(() => {
+    if (newCase) window.history.replaceState(null, '', window.location.pathname);
+  }, [newCase]);
   const [patients, setPatients] = useState<Patient[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(''), [query, setQuery] = useState(''), [open, setOpen] = useState(!!newCase), [busy, setBusy] = useState(false);
   async function load() { try { const result = await api<{ patients: Patient[] }>('/api/patients'); setPatients(result.patients); } catch (e) { setError((e as Error).message); } finally { setLoading(false); } }
   useEffect(() => {

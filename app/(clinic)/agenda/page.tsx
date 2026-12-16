@@ -7,7 +7,19 @@ import { Button, EmptyState, Field, Modal, Notice, PageHeader, Spinner } from '@
 
 const statuses = { scheduled: 'Agendado', in_progress: 'Em atendimento', completed: 'Concluído', cancelled: 'Cancelado' };
 export default function AgendaPage() {
-  const [date, setDate] = useState(() => selectedDate('date') || localDate()), [appointments, setAppointments] = useState<Appointment[]>([]), [patients, setPatients] = useState<Patient[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(''), [notice, setNotice] = useState(''), [modal, setModal] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('new') === '1'), [editing, setEditing] = useState<Appointment | null>(null), [busy, setBusy] = useState(false);
+  const [date, changeDate] = useState(() => selectedDate('date') || localDate()), [appointments, setAppointments] = useState<Appointment[]>([]), [patients, setPatients] = useState<Patient[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(''), [notice, setNotice] = useState(''), [modal, setModal] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('new') === '1'), [editing, setEditing] = useState<Appointment | null>(null), [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('new')) {
+      window.history.replaceState(null, '', '/agenda?date=' + date);
+    }
+  }, [date]);
+  function setDate(next: string) {
+    if (next === date) return;
+    setAppointments([]);
+    setLoading(true);
+    setError('');
+    changeDate(next);
+  }
   async function load() { try { const data = await api<{ appointments: Appointment[] }>(`/api/appointments?date=${date}`); setAppointments(data.appointments); } catch (e) { setError((e as Error).message); } finally { setLoading(false); } }
   useEffect(() => {
     let active = true;

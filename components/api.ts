@@ -28,17 +28,17 @@ async function requestJson<T>(url: string, options: RequestInit): Promise<T> {
   return data as T;
 }
 
-export async function sharePdf(url: string, filename: string): Promise<void> {
+export async function sharePdf(url: string, filename: string, downloadOnly = false): Promise<void> {
   const blob = await working(async () => {
-  const response = await fetchApp(url, { credentials: 'same-origin', cache: 'no-store' });
-  if (!response.ok) {
-    const data = await response.json().catch(() => ({}));
-    throw new Error(responseMessage(response.status, data.error));
-  }
-  return response.blob();
+    const response = await fetchApp(url, { credentials: 'same-origin', cache: 'no-store' });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(responseMessage(response.status, data.error));
+    }
+    return response.blob();
   });
   const file = new File([blob], filename, { type: 'application/pdf' });
-  if (navigator.canShare?.({ files: [file] })) {
+  if (!downloadOnly && navigator.canShare?.({ files: [file] })) {
     // Safari needs a fresh user gesture after the asynchronous PDF generation.
     // Prepare the file first, then share directly from this second button click.
     await new Promise<void>(resolve => {

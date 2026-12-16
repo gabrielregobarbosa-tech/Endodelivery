@@ -99,9 +99,9 @@ export default function DocumentsPage() {
     finally { setBusy(false); }
   }
 
-  async function share(document: DocumentRecord) {
+  async function share(document: DocumentRecord, downloadOnly = false) {
     setError("");
-    try { await sharePdf(`/api/documents/${document.id}/pdf`, `${document.title}.pdf`); }
+    try { await sharePdf(`/api/documents/${document.id}/pdf`, `${document.title}.pdf`, downloadOnly); }
     catch (cause) { if (!(cause instanceof DOMException && cause.name === "AbortError")) setError(cause instanceof Error ? cause.message : "Não foi possível compartilhar o PDF."); }
   }
 
@@ -121,7 +121,7 @@ export default function DocumentsPage() {
         <div className="card-header"><div><h2>Documentos gerados <span className="count">{documents.length}</span></h2><p className="muted">Com a identificação do seu perfil profissional.</p></div><input className="input search-input" type="search" placeholder="Buscar documento ou paciente" aria-label="Buscar documentos" value={query} onChange={(event) => setQuery(event.target.value)} /></div>
         {filtered.length ? <div className="document-list">{filtered.map((document) => <article key={document.id} className="document-item">
           <div className="document-icon"><FileText size={22} /></div><div className="document-info"><h3>{document.title}</h3><p className="muted">{document.patient_name || patients.find((patient) => patient.id === document.patient_id)?.name || "Sem paciente vinculado"} · {new Date(document.created_at).toLocaleDateString("pt-BR")}</p><span className="tag">{kindLabel(document.kind)}</span></div>
-          <div className="actions"><a className="button button-secondary button-sm" href={`/api/documents/${document.id}/pdf`} download><Download size={16} /><span>PDF</span></a><Button variant="ghost" size="sm" onClick={() => void share(document)} aria-label={`Compartilhar ${document.title}`}><Share2 size={18} /></Button></div>
+          <div className="actions"><a className="button button-secondary button-sm" href={`/api/documents/${document.id}/pdf`} download onClick={event => { event.preventDefault(); void share(document, true); }}><Download size={16} /><span>PDF</span></a><Button variant="ghost" size="sm" onClick={() => void share(document)} aria-label={`Compartilhar ${document.title}`}><Share2 size={18} /></Button></div>
         </article>)}</div> : <EmptyState icon={<FileText size={28} />} title={query ? "Nenhum documento encontrado" : "Uma orientação faz a diferença"} description={query ? "Tente outro nome ou título." : "Crie um receituário ou uma recomendação e compartilhe o PDF com seu paciente."} action={!query ? <Button variant="secondary" onClick={() => openDocument()}>Criar documento</Button> : undefined} />}
       </section>
     </div>}

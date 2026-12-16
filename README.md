@@ -6,6 +6,16 @@ Este repositório está em desenvolvimento. Utilize **somente dados fictícios**
 
 Para configurar a aplicação publicada em **https://endodelivery.vercel.app**, siga o [guia da Vercel](docs/vercel.md): PostgreSQL gerenciado e Blob privado são obrigatórios nessa plataforma. O aplicativo recusa persistência local/temporária na Vercel e informa indisponibilidade quando os serviços não estão configurados. Um build concluído não comprova cadastro, armazenamento ou deploy funcionando.
 
+## Início e finanças
+
+Ao entrar na conta, a página inicial mostra a agenda do dia e o resumo do mês selecionado. Em **Novo caso**, escolha um paciente ou cadastre um novo para abrir a ficha. A ficha mantém o fluxo de odontometria, radiografias e relatórios. No celular, toque nas iniciais para abrir o perfil.
+
+Em **Finanças**, use **Novo lançamento** ou, na ficha, **Lançar valor**. Informe o valor total e o valor acumulado já recebido. Para uma segunda parcela, abra o lançamento existente e atualize o acumulado. O saldo é a diferença entre esses valores. **Marcar como recebido** preenche o total, que só é gravado ao salvar. O faturamento considera a data do atendimento. Não há cobrança automática, transações bancárias nem emissão fiscal.
+
+Os atendimentos antigos não recebem valores fictícios. A migração 3 cria uma tabela de lançamentos vazia. Excluir uma ficha remove o vínculo com o paciente, mas mantém o lançamento e sua descrição. Evite dados clínicos na descrição. Cada conta só acessa os próprios valores. O ícone de olho mascara valores de consulta, sem impedir edição pelo titular.
+
+As contagens de pacientes e dentes utilizam as fichas do mês e consideram cada paciente e cada par paciente/dente permanente em numeração FDI uma vez. As clínicas vêm da agenda não cancelada e dos lançamentos. Os totais de atendimentos em curso e concluídos usam o status da agenda.
+
 ## Executar no navegador
 
 Requisitos: Node.js 24.x e npm. Não é necessário instalar um servidor de banco de dados.

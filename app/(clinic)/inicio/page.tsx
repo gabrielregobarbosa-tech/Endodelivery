@@ -77,7 +77,7 @@ export default function Home() {
   }
   return <div className="ed-home">
     <div className="ed-welcome">
-      <label className="ed-date"><Calendar size={18}/>{day.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:day.getFullYear()===new Date().getFullYear()?undefined:'numeric'})}<ChevronDown size={16}/>
+      <label className="ed-date"><Calendar size={18}/><span>{day.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:day.getFullYear()===new Date().getFullYear()?undefined:'numeric'})}</span><ChevronDown size={16}/>
         <input type="date" aria-label="Selecionar data" min="1900-01-01" max="2100-12-31" value={date} onChange={e=>{if(e.target.value && e.target.validity.valid)setDate(e.target.value);}}/>
       </label>
       <div><h1>Olá, {first}!</h1><p>Veja como está sua rotina clínica.</p></div>
@@ -98,7 +98,7 @@ export default function Home() {
         </div>
         <div className="ed-week">
           <button aria-label="Semana anterior" onClick={()=>setDate(offset(date,-7))}><ChevronLeft/></button>
-          {week.map((iso,i)=><button aria-pressed={iso===date} key={iso} onClick={()=>setDate(iso)} className={data.appointments.some(a=>a.date===iso)?'ed-dot':''}>
+          {week.map((iso,i)=><button aria-pressed={iso===date} key={iso} onClick={()=>setDate(iso)} className={data.appointments.some(a=>a.date===iso)?'ed-dot':iso.slice(0,7)!==month?'ed-other':''}>
             {['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][i]}<b>{Number(iso.slice(-2))}</b></button>)}
           <button aria-label="Semana seguinte" onClick={()=>setDate(offset(date,7))}><ChevronRight/></button>
         </div>

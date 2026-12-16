@@ -46,7 +46,10 @@ test("profissional cadastra paciente, ficha, radiografia, agenda e documento", a
   await page.getByRole("link").filter({ hasText: patientName }).click();
   await expect(page.getByRole("heading", { name: patientName, exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "Novo atendimento", exact: true }).first().click();
+  await page.getByRole("link", { name: "Início", exact:true }).click();
+  await page.getByRole("button", { name: "Novo caso" }).click();
+  await page.getByRole("dialog").getByRole("link").filter({ hasText:patientName }).click();
+  await expect(page.getByRole("dialog", { name:"Novo atendimento" })).toBeVisible();
   dialog = page.getByRole("dialog");
   await dialog.getByLabel("Data do atendimento").fill("2026-10-24");
   await dialog.getByLabel("Elemento dentário").fill("36");
@@ -60,6 +63,10 @@ test("profissional cadastra paciente, ficha, radiografia, agenda e documento", a
   await expect(dialog).not.toBeVisible();
   await expect(page.getByRole("heading", { name: "Registro clínico fictício" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "21 mm", exact: true })).toBeVisible();
+  await page.getByRole("button", { name:"Lançar valor" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Procedimento")).toHaveValue("Registro clínico fictício");
+  await expect(page.getByRole("dialog").getByLabel("Data do atendimento")).toHaveValue("2026-10-24");
+  await page.getByRole("dialog").getByRole("button", { name:"Cancelar" }).click();
 
   await page.getByRole("button", { name: "Adicionar radiografia", exact: true }).click();
   dialog = page.getByRole("dialog");

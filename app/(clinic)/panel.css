@@ -60,7 +60,7 @@
 .ed-row strong { font-size:16px; font-weight:675 }
 .ed-row small,.ed-row>svg:last-child { color:var(--muted); font-size:14px }
 .ed-row time { background:var(--primary-light); color:var(--primary); display:grid; place-items:center; border-radius:14px; width:81px; height:61px; font-size:19px; letter-spacing:-.03em; font-weight:700 }
-.ed-visits .ed-row { flex:1; max-height:123px }
+.ed-visits .ed-row { flex:1; max-height:none }
 .ed-empty { display:grid; gap:9px; justify-items:center; text-align:center; margin:auto; padding:24px 0 }
 .ed-empty>svg { color:var(--primary) }
 .ed-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:14px 0 16px }
@@ -75,7 +75,7 @@
 .ed-counts b { margin-left:auto; font-size:20px }
 .ed-counts svg:last-child { color:var(--muted); width:17px }
 .ed-columns { grid-template-columns:minmax(0,5fr) minmax(0,7fr) }
-.ed-form,.ed-shell .visit-footer,.ed-line,.ed-chips { flex-wrap:wrap }
+.ed-shell .visit-footer,.ed-line,.ed-chips { flex-wrap:wrap }
 .ed-detail,.ed-welcome h1 { overflow-wrap:anywhere }
 .ed-note { margin-top:14px; font-size:14px }
 .ed-month { background:var(--surface); border:1px solid var(--border); padding:5px; margin-bottom:14px; border-radius:14px }
@@ -179,4 +179,31 @@
   .ed-ledger .ed-row { gap:6px }
   .ed-ledger .ed-row>svg { display:none }
   .ed-home .ed-line { gap:3px }
+}
+
+.ed-shell .modal-header::after {
+  content:''; width:19px; height:19px; border-radius:50%; color:var(--primary);
+  border:2px solid currentColor; border-right-color:transparent; position:absolute; right:68px;
+  animation:ed-enter .42s ease-out forwards; pointer-events:none;
+}
+@keyframes ed-enter {
+  0% { transform:rotate(0); opacity:1 }
+  70% { opacity:1 }
+  100% { transform:rotate(340deg); opacity:0 }
+}
+@media(prefers-reduced-motion:reduce) { .ed-shell .modal-header::after { display:none } }
+.ed-shell .modal-header h2 { padding-right:24px }
+.ed-shell .ed-week button.ed-other { opacity:.65 }
+.ed-shell .ed-empty { color:var(--muted) }
+.ed-shell .ed-row time { flex-shrink:0 }
+.ed-shell .ed-sum { min-width:0; }
+.ed-shell .ed-row span { overflow-wrap:anywhere }
+.ed-shell .ed-date { text-transform:none }
+.ed-shell .ed-date>span::first-letter { text-transform:uppercase }
+@media(max-width:670px) {
+  .ed-shell .ed-month { font-size:15px }
+  .ed-shell .ed-columns .ed-revenue { margin-top:6px }
+  .ed-shell .page>.ed-line>h1 { font-size:26px }
+  .ed-shell .page>.ed-line>.button { padding-inline:12px }
+  .ed-shell .visit-footer .button { padding-inline:5px }
 }

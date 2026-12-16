@@ -57,7 +57,7 @@ export default function Finance() {
         <input type="search" className="input" aria-label="Buscar lançamentos" placeholder="Paciente, clínica ou procedimento" value={search} onChange={e => setSearch(e.target.value)} />
         <div className="ed-chips">{['Todos','A receber','Quitados'].map(f => <button key={f} aria-pressed={filter===f} onClick={() => setFilter(f)}>{f}</button>)}</div>
         {notice && <Notice kind="success">{notice}</Notice>}
-        {data?.key !== key ? <Spinner /> : data.error ? <Notice>{data.error}</Notice> :
+        {data?.key !== key ? <Spinner /> : data.error ? <Notice>{data.error} <button className="ed-link" onClick={()=>setRefresh(v=>v+1)}>Tentar novamente</button></Notice> :
         !items.length ? <EmptyState title="Nenhum lançamento" description="Confira o mês e os filtros ou registre um valor." icon={<Wallet />} /> :
         <div className="card">{items.map(item => {
           const due = item.amount_cents - item.paid_cents;
